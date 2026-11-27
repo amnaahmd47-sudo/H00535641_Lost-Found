@@ -90,6 +90,21 @@ struct ContentView: View {
                         .onDelete(perform: deleteItems)
                     }
                 }
+
+                // button to the campus map
+                NavigationLink(destination: CampusMapView()) {
+                    HStack {
+                        Image(systemName: "map")
+                        Text("Campus Map")
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding()
+                    .background(Color.blue)
+                    .foregroundColor(.white)
+                    .cornerRadius(12)
+                }
+                .padding(.horizontal)
+                .padding(.bottom, 8)
             }
             .navigationTitle("Lost & Found")
             .toolbar {

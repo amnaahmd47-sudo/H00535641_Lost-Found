@@ -51,7 +51,7 @@ struct LoginView: View {
                             .foregroundColor(.secondary)
                         TextField("name@hct.ac.ae", text: $email)
                             .keyboardType(.emailAddress)
-                            .autocapitalization(.none)
+                            .textInputAutocapitalization(.never)
                     }
                     .padding()
                     .background(Color.gray.opacity(0.15))
@@ -71,7 +71,7 @@ struct LoginView: View {
                         // show or hide password
                         if showPassword {
                             TextField("Password", text: $password)
-                                .autocapitalization(.none)
+                                .textInputAutocapitalization(.never)
                         } else {
                             SecureField("Password", text: $password)
                         }
@@ -152,7 +152,7 @@ struct LoginView: View {
         }
 
         // must be hct email
-        if !cleanEmail.hasSuffix("@hct.ac.ae") {
+        if !cleanEmail.contains("@hct.ac.ae") {
             showMessage(title: "Invalid Email",
                         message: "Please use your HCT email (name@hct.ac.ae).")
             return

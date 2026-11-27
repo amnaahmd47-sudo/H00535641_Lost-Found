@@ -107,13 +107,6 @@ struct AddItemView: View {
             return
         }
 
-        // phone must be 10 digits and start with 05
-        if phone.count != 10 || !phone.hasPrefix("05") {
-            alertMessage = "Phone must be 10 digits and start with 05."
-            showAlert = true
-            return
-        }
-
         // add to database
         let newItem = Item(title: title, details: details, category: category, place: place, phone: phone, isLost: type == "Lost", date: date)
         if type == "Found" {
