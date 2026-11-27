@@ -79,6 +79,13 @@ struct ItemDetailView: View {
             Button(action: {
                 item.isReturned = !item.isReturned
                 showAlert = true
+
+                // notification when the item is returned
+                if item.isReturned {
+                    scheduleReminder(title: "\(item.title) was returned",
+                                     body: "Thank you for using Lost & Found.",
+                                     seconds: 5)
+                }
             }) {
                 Text(item.isReturned ? "Mark as Not Returned" : "Mark as Returned")
                     .font(.headline)

@@ -114,6 +114,17 @@ struct AddItemView: View {
         }
         modelContext.insert(newItem)
 
+        // reminders (10 seconds to test, use 86400 for one day)
+        if type == "Lost" {
+            scheduleReminder(title: "Still looking for your \(title)?",
+                             body: "Check the Security Office or Reception.",
+                             seconds: 10)
+        } else if keptAt == "With me" {
+            scheduleReminder(title: "Don't forget the \(title)",
+                             body: "Hand it to the Security Office so the owner can find it.",
+                             seconds: 10)
+        }
+
         // close the sheet
         dismiss()
     }

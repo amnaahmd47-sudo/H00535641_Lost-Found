@@ -26,6 +26,10 @@ struct RootView: View {
                 LoginView()
             }
         }
+        .onAppear {
+            // ask to allow notifications
+            requestNotificationPermission()
+        }
         .task {
             // log out if remember me is off
             if !rememberMe {
