@@ -9,7 +9,8 @@ import SwiftData
 
 // one lost or found post (SwiftData model)
 @Model
-class Item {
+class Item: Identifiable {
+    @Attribute(.unique) var id: UUID = UUID()
     var title: String
     var details: String
     var category: String
@@ -18,6 +19,7 @@ class Item {
     var isLost: Bool
     var isReturned: Bool
     var date: Date
+    var keptAt: String = ""
 
     init(title: String, details: String, category: String, place: String, phone: String, isLost: Bool, date: Date) {
         self.title = title

@@ -21,7 +21,7 @@ struct RootView: View {
             if showLaunchScreen {
                 LaunchScreenView()
             } else if isLoggedIn {
-                HomeView()
+                ContentView()
             } else {
                 LoginView()
             }

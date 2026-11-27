@@ -51,6 +51,13 @@ struct ItemDetailView: View {
             Text("Contact: \(item.phone)")
                 .font(.subheadline)
 
+            // where the found item is kept
+            if !item.isLost && !item.keptAt.isEmpty {
+                Text("Kept at: \(item.keptAt)")
+                    .font(.subheadline)
+                    .foregroundColor(.green)
+            }
+
             // description
             Text("Details")
                 .font(.title2)
