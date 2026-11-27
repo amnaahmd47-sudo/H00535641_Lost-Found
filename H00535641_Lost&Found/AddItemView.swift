@@ -132,5 +132,5 @@ struct AddItemView: View {
 
 #Preview {
     AddItemView()
-        .modelContainer(for: Item.self, inMemory: true)
+        .modelContainer(for: Item.self)
 }

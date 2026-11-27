@@ -14,6 +14,9 @@ struct ItemDetailView: View {
     // alert after marking returned
     @State private var showAlert: Bool = false
 
+    // open edit page
+    @State private var showEdit: Bool = false
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             // item picture
@@ -99,15 +102,19 @@ struct ItemDetailView: View {
         .padding()
         .navigationTitle(item.title)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            // edit button
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Button("Edit") {
+                    showEdit = true
+                }
+            }
+        }
+        .sheet(isPresented: $showEdit) {
+            EditItemView(item: item)
+        }
         .alert(isPresented: $showAlert) {
             Alert(title: Text("Updated"), message: Text(item.isReturned ? "Marked as returned." : "Marked as not returned."), dismissButton: .default(Text("OK")))
         }
     }
-}
-
-#Preview {
-    NavigationStack {
-        ItemDetailView(item: Item(title: "Black Wallet", details: "Black leather wallet with my HCT card inside.", category: "Wallets & Bags", place: "Library B", phone: "0501234567", isLost: true, date: Date()))
-    }
-    .modelContainer(for: Item.self, inMemory: true)
 }

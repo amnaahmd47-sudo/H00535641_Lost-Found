@@ -12,9 +12,6 @@ struct ContentView: View {
     @Environment(\.modelContext) private var modelContext
     @Query private var items: [Item]
 
-    // add sample posts only one time
-    @AppStorage("didAddSamples") private var didAddSamples: Bool = false
-
     // search and filter
     @State private var searchText: String = ""
     @State private var selectedFilter: String = "All"
@@ -132,9 +129,6 @@ struct ContentView: View {
                     secondaryButton: .cancel()
                 )
             }
-            .onAppear {
-                addSampleItems()
-            }
         }
     }
 
@@ -144,18 +138,6 @@ struct ContentView: View {
             itemToDelete = filteredItems[index]
             showDeleteAlert = true
         }
-    }
-
-    // sample posts for testing
-    func addSampleItems() {
-        if didAddSamples {
-            return
-        }
-        modelContext.insert(Item(title: "Black Wallet", details: "Black leather wallet with my HCT card inside.", category: "Wallets & Bags", place: "Library B", phone: "0501234567", isLost: true, date: Date()))
-        modelContext.insert(Item(title: "AirPods Case", details: "White AirPods case near the cafeteria entrance.", category: "Electronics", place: "Cafeteria", phone: "0507654321", isLost: false, date: Date()))
-        modelContext.insert(Item(title: "Student ID Card", details: "HCT student ID card.", category: "Cards", place: "Block C", phone: "0501112233", isLost: true, date: Date()))
-        modelContext.insert(Item(title: "Blue Water Bottle", details: "Blue metal bottle with stickers.", category: "Bottles", place: "Gym", phone: "0504445566", isLost: false, date: Date()))
-        didAddSamples = true
     }
 }
 
@@ -200,5 +182,5 @@ struct ItemRow: View {
 
 #Preview {
     ContentView()
-        .modelContainer(for: Item.self, inMemory: true)
+        .modelContainer(for: Item.self)
 }
