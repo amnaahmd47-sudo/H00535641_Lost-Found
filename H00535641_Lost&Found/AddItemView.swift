@@ -40,7 +40,6 @@ struct AddItemView: View {
                             Text("I \(type.lowercased()) something")
                         }
                     }
-                    .pickerStyle(SegmentedPickerStyle())
                 }
 
                 // item info

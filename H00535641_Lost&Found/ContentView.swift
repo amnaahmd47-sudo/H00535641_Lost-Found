@@ -20,10 +20,6 @@ struct ContentView: View {
     // open add item page
     @State private var showAddItem: Bool = false
 
-    // delete alert
-    @State private var showDeleteAlert: Bool = false
-    @State private var itemToDelete: Item? = nil
-
     // items after search and filter
     var filteredItems: [Item] {
         var result: [Item] = []
@@ -117,27 +113,12 @@ struct ContentView: View {
             .sheet(isPresented: $showAddItem) {
                 AddItemView()
             }
-            .alert(isPresented: $showDeleteAlert) {
-                Alert(
-                    title: Text("Delete this post?"),
-                    message: Text("This cannot be undone."),
-                    primaryButton: .destructive(Text("Delete")) {
-                        if let item = itemToDelete {
-                            modelContext.delete(item)
-                        }
-                    },
-                    secondaryButton: .cancel()
-                )
-            }
         }
     }
 
-    // swipe to delete, ask first
-    func deleteItems(offsets: IndexSet) {
-        if let index = offsets.first {
-            itemToDelete = filteredItems[index]
-            showDeleteAlert = true
-        }
+    // swipe to delete
+    private func deleteItems(offsets: IndexSet) {
+        offsets.map { filteredItems[$0] }.forEach(modelContext.delete)
     }
 }
 
