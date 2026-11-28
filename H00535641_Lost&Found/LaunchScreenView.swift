@@ -1,3 +1,8 @@
+//
+//  LaunchScreenView.swift
+//  H00535641_Lost&Found
+//
+//
 
 import SwiftUI
 

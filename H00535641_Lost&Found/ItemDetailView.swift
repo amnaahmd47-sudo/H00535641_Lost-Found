@@ -58,6 +58,13 @@ struct ItemDetailView: View {
                 .font(.subheadline)
             Text("Place: \(item.place)")
                 .font(.subheadline)
+
+            // date lost or found
+            HStack {
+                Text(item.isLost ? "Date lost:" : "Date found:")
+                Text(item.date, style: .date)
+            }
+            .font(.subheadline)
             Text("Contact: \(item.phone)")
                 .font(.subheadline)
 
@@ -68,12 +75,14 @@ struct ItemDetailView: View {
                     .foregroundColor(.green)
             }
 
-            // description
-            Text("Details")
-                .font(.title2)
-                .padding(.top)
-            Text(item.details)
-                .foregroundColor(.secondary)
+            // description (only if the user wrote one)
+            if !item.details.isEmpty {
+                Text("Details")
+                    .font(.title2)
+                    .padding(.top)
+                Text(item.details)
+                    .foregroundColor(.secondary)
+            }
 
             // returned status
             if item.isReturned {
