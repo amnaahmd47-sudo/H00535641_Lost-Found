@@ -11,6 +11,13 @@ struct ItemDetailView: View {
     // the post that was tapped on home
     let item: Item
 
+    // database and go back
+    @Environment(\.modelContext) private var modelContext
+    @Environment(\.dismiss) var dismiss
+
+    // reminders on or off (from Profile)
+    @AppStorage("remindersOn") private var remindersOn: Bool = true
+
     // alert after marking returned
     @State private var showAlert: Bool = false
 
@@ -84,7 +91,7 @@ struct ItemDetailView: View {
                 showAlert = true
 
                 // notification when the item is returned
-                if item.isReturned {
+                if item.isReturned && remindersOn {
                     scheduleReminder(title: "\(item.title) was returned",
                                      body: "Thank you for using Lost & Found.",
                                      seconds: 5)
@@ -96,6 +103,21 @@ struct ItemDetailView: View {
                     .padding()
                     .background(item.isReturned ? Color.gray : Color.green)
                     .foregroundColor(.white)
+                    .cornerRadius(12)
+            }
+
+            // delete this post (delete)
+            Button(action: {
+                // go back first, then delete
+                dismiss()
+                modelContext.delete(item)
+            }) {
+                Text("Delete Post")
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+                    .padding()
+                    .background(Color.red.opacity(0.15))
+                    .foregroundColor(.red)
                     .cornerRadius(12)
             }
         }

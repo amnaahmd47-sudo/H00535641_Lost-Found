@@ -14,6 +14,7 @@ struct RootView: View {
     // saved login info
     @AppStorage("isLoggedIn") private var isLoggedIn: Bool = false
     @AppStorage("rememberMe") private var rememberMe: Bool = true
+    @AppStorage("isDarkMode") private var isDarkMode: Bool = false
 
     var body: some View {
         ZStack {
@@ -21,11 +22,13 @@ struct RootView: View {
             if showLaunchScreen {
                 LaunchScreenView()
             } else if isLoggedIn {
-                ContentView()
+                MainTabView()
             } else {
                 LoginView()
             }
         }
+        // dark or light mode for the whole app
+        .preferredColorScheme(isDarkMode ? .dark : .light)
         .onAppear {
             // ask to allow notifications
             requestNotificationPermission()

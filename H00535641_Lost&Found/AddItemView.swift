@@ -12,6 +12,9 @@ struct AddItemView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) var dismiss
 
+    // reminders on or off (from Profile)
+    @AppStorage("remindersOn") private var remindersOn: Bool = true
+
     // user input
     @State private var type: String = "Lost"
     @State private var title: String = ""
@@ -28,6 +31,7 @@ struct AddItemView: View {
 
     // alert
     @State private var showAlert: Bool = false
+    @State private var alertTitle: String = ""
     @State private var alertMessage: String = ""
 
     var body: some View {
@@ -82,6 +86,11 @@ struct AddItemView: View {
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
                     Button("Cancel") {
+                        // clear the fields and close
+                        title = ""
+                        place = ""
+                        phone = ""
+                        details = ""
                         dismiss()
                     }
                 }
@@ -89,10 +98,11 @@ struct AddItemView: View {
                     Button("Save") {
                         saveItem()
                     }
+                    .disabled(title.isEmpty)
                 }
             }
             .alert(isPresented: $showAlert) {
-                Alert(title: Text("Missing Information"), message: Text(alertMessage), dismissButton: .default(Text("OK")))
+                Alert(title: Text(alertTitle), message: Text(alertMessage), dismissButton: .default(Text("OK")))
             }
         }
     }
@@ -101,6 +111,7 @@ struct AddItemView: View {
     private func saveItem() {
         // required fields
         if title.isEmpty || place.isEmpty || phone.isEmpty {
+            alertTitle = "Missing Information"
             alertMessage = "Please enter a title, place and phone number."
             showAlert = true
             return
@@ -114,18 +125,28 @@ struct AddItemView: View {
         modelContext.insert(newItem)
 
         // reminders (10 seconds to test, use 86400 for one day)
-        if type == "Lost" {
-            scheduleReminder(title: "Still looking for your \(title)?",
-                             body: "Check the Security Office or Reception.",
-                             seconds: 10)
-        } else if keptAt == "With me" {
-            scheduleReminder(title: "Don't forget the \(title)",
-                             body: "Hand it to the Security Office so the owner can find it.",
-                             seconds: 10)
+        if remindersOn {
+            if type == "Lost" {
+                scheduleReminder(title: "Still looking for your \(title)?",
+                                 body: "Check the Security Office or Reception.",
+                                 seconds: 10)
+            } else if keptAt == "With me" {
+                scheduleReminder(title: "Don't forget the \(title)",
+                                 body: "Hand it to the Security Office so the owner can find it.",
+                                 seconds: 10)
+            }
         }
 
-        // close the sheet
-        dismiss()
+        // success message
+        alertTitle = "Post Saved"
+        alertMessage = "Your post has been saved."
+        showAlert = true
+
+        // clear the fields
+        title = ""
+        place = ""
+        phone = ""
+        details = ""
     }
 }
 

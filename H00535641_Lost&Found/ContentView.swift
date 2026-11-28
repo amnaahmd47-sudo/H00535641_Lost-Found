@@ -17,8 +17,8 @@ struct ContentView: View {
     @State private var selectedFilter: String = "All"
     let filters: [String] = ["All", "Lost", "Found"]
 
-    // open add item page
-    @State private var showAddItem: Bool = false
+    // show or hide returned items (from Profile)
+    @AppStorage("showReturned") private var showReturned: Bool = true
 
     // items after search and filter
     var filteredItems: [Item] {
@@ -29,6 +29,10 @@ struct ContentView: View {
                 continue
             }
             if selectedFilter == "Found" && item.isLost {
+                continue
+            }
+            // hide returned items
+            if !showReturned && item.isReturned {
                 continue
             }
             // search by title
@@ -83,36 +87,8 @@ struct ContentView: View {
                         .onDelete(perform: deleteItems)
                     }
                 }
-
-                // button to the campus map
-                NavigationLink(destination: CampusMapView()) {
-                    HStack {
-                        Image(systemName: "map")
-                        Text("Campus Map")
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding()
-                    .background(Color.blue)
-                    .foregroundColor(.white)
-                    .cornerRadius(12)
-                }
-                .padding(.horizontal)
-                .padding(.bottom, 8)
             }
             .navigationTitle("Lost & Found")
-            .toolbar {
-                // add button
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button {
-                        showAddItem = true
-                    } label: {
-                        Image(systemName: "plus")
-                    }
-                }
-            }
-            .sheet(isPresented: $showAddItem) {
-                AddItemView()
-            }
         }
     }
 

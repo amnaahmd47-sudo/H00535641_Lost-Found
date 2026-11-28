@@ -19,6 +19,15 @@ extension CLLocationCoordinate2D {
     // Library
     static let Library =
         CLLocationCoordinate2D(latitude: 25.2940, longitude: 55.4777)
+    // Cafeteria
+    static let Cafeteria =
+        CLLocationCoordinate2D(latitude: 25.2946, longitude: 55.4781)
+    // Gym
+    static let Gym =
+        CLLocationCoordinate2D(latitude: 25.2937, longitude: 55.4767)
+    // Block C
+    static let BlockC =
+        CLLocationCoordinate2D(latitude: 25.2952, longitude: 55.4776)
 }
 
 struct CampusMapView: View {
@@ -50,8 +59,16 @@ struct CampusMapView: View {
             Annotation("Library", coordinate: .Library, anchor: .bottom) {
                 PlacePin(icon: "books.vertical.fill", color: .orange, label: "Library")
             }
+
+            // other places on campus
+            Marker("Cafeteria", systemImage: "fork.knife", coordinate: .Cafeteria)
+                .tint(.green)
+            Marker("Gym", systemImage: "figure.run", coordinate: .Gym)
+                .tint(.purple)
+            Marker("Block C", systemImage: "building.2", coordinate: .BlockC)
+                .tint(.gray)
         }
-        .mapStyle(.standard(elevation: .realistic))
+        .mapStyle(.hybrid)
         .mapControls {
             MapPitchToggle()
             MapUserLocationButton()

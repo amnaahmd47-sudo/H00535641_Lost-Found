@@ -76,6 +76,7 @@ struct EditItemView: View {
                     Button("Save") {
                         saveChanges()
                     }
+                    .disabled(title.isEmpty)
                 }
             }
             .alert(isPresented: $showAlert) {
