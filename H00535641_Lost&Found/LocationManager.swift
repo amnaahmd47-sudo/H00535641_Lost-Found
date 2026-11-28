@@ -21,6 +21,11 @@ class LocationManager: NSObject, CLLocationManagerDelegate {
         manager.requestWhenInUseAuthorization()
     }
 
+    // the user's current location (nil if not found yet)
+    func currentLocation() -> CLLocationCoordinate2D? {
+        return manager.location?.coordinate
+    }
+
     // called when the user changes the permission
     func locationManager(_ manager: CLLocationManager, didChangeAuthorization status: CLAuthorizationStatus) {
         switch status {
@@ -30,6 +35,8 @@ class LocationManager: NSObject, CLLocationManagerDelegate {
             print("Location permission: denied/restricted.")
         case .authorizedWhenInUse, .authorizedAlways:
             print("Location permission: granted.")
+            // start finding the user's location
+            manager.startUpdatingLocation()
         @unknown default:
             print("Unknown authorization status.")
         }

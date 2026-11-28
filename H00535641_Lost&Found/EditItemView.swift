@@ -27,6 +27,8 @@ struct EditItemView: View {
 
     // alert
     @State private var showAlert: Bool = false
+    @State private var alertTitle: String = ""
+    @State private var alertMessage: String = ""
 
     var body: some View {
         NavigationStack {
@@ -80,7 +82,7 @@ struct EditItemView: View {
                 }
             }
             .alert(isPresented: $showAlert) {
-                Alert(title: Text("Missing Information"), message: Text("Please enter a title, place and phone number."), dismissButton: .default(Text("OK")))
+                Alert(title: Text(alertTitle), message: Text(alertMessage), dismissButton: .default(Text("OK")))
             }
             .onAppear {
                 // fill the fields with the saved values
@@ -98,6 +100,16 @@ struct EditItemView: View {
     private func saveChanges() {
         // required fields
         if title.isEmpty || place.isEmpty || phone.isEmpty {
+            alertTitle = "Missing Information"
+            alertMessage = "Please enter a title, place and phone number."
+            showAlert = true
+            return
+        }
+
+        // phone must be 10 digits (05XXXXXXXX)
+        if phone.count != 10 {
+            alertTitle = "Invalid Phone"
+            alertMessage = "Phone number must be 10 digits, like 0501234567."
             showAlert = true
             return
         }

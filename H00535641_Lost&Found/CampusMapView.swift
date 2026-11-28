@@ -43,36 +43,73 @@ struct CampusMapView: View {
                            span: MKCoordinateSpan(latitudeDelta: 0.003, longitudeDelta: 0.003))
     )
 
-    var body: some View {
-        Map(position: $position, interactionModes: [.pan, .zoom, .pitch]) {
-            // security office with its found items
-            Annotation("Security Office", coordinate: .SecurityOffice, anchor: .bottom) {
-                PlacePin(icon: "shield.fill", color: .red, label: "\(itemsKept(at: "Security Office").count) items")
-            }
+    // map style the user picks
+    @State private var mapType: String = "Hybrid"
+    let mapTypes: [String] = ["Standard", "Hybrid", "Imagery"]
 
-            // reception with its found items
-            Annotation("Reception", coordinate: .Reception, anchor: .bottom) {
-                PlacePin(icon: "person.fill", color: .blue, label: "\(itemsKept(at: "Reception").count) items")
-            }
-
-            // library
-            Annotation("Library", coordinate: .Library, anchor: .bottom) {
-                PlacePin(icon: "books.vertical.fill", color: .orange, label: "Library")
-            }
-
-            // other places on campus
-            Marker("Cafeteria", systemImage: "fork.knife", coordinate: .Cafeteria)
-                .tint(.green)
-            Marker("Gym", systemImage: "figure.run", coordinate: .Gym)
-                .tint(.purple)
-            Marker("Block C", systemImage: "building.2", coordinate: .BlockC)
-                .tint(.gray)
+    // style that matches the picker
+    var selectedStyle: MapStyle {
+        if mapType == "Standard" {
+            return .standard
+        } else if mapType == "Imagery" {
+            return .imagery
+        } else {
+            return .hybrid
         }
-        .mapStyle(.hybrid)
-        .mapControls {
-            MapPitchToggle()
-            MapUserLocationButton()
-            MapCompass()
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            // switch the map style
+            Picker("Map Style", selection: $mapType) {
+                ForEach(mapTypes, id: \.self) { type in
+                    Text(type)
+                }
+            }
+            .pickerStyle(SegmentedPickerStyle())
+            .padding()
+
+            Map(position: $position, interactionModes: [.pan, .zoom, .pitch]) {
+                // security office with its found items
+                Annotation("Security Office", coordinate: .SecurityOffice, anchor: .bottom) {
+                    PlacePin(icon: "shield.fill", color: .red, label: "\(itemsKept(at: "Security Office").count) items")
+                }
+
+                // reception with its found items
+                Annotation("Reception", coordinate: .Reception, anchor: .bottom) {
+                    PlacePin(icon: "person.fill", color: .blue, label: "\(itemsKept(at: "Reception").count) items")
+                }
+
+                // library
+                Annotation("Library", coordinate: .Library, anchor: .bottom) {
+                    PlacePin(icon: "books.vertical.fill", color: .orange, label: "Library")
+                }
+
+                // other places on campus
+                Marker("Cafeteria", systemImage: "fork.knife", coordinate: .Cafeteria)
+                    .tint(.green)
+                Marker("Gym", systemImage: "figure.run", coordinate: .Gym)
+                    .tint(.purple)
+                Marker("Block C", systemImage: "building.2", coordinate: .BlockC)
+                    .tint(.gray)
+
+                // posts saved with a location, tap to see details
+                ForEach(items) { item in
+                    if item.latitude != 0.0 {
+                        Annotation(item.title, coordinate: CLLocationCoordinate2D(latitude: item.latitude, longitude: item.longitude), anchor: .bottom) {
+                            NavigationLink(destination: ItemDetailView(item: item)) {
+                                PlacePin(icon: item.icon, color: item.isLost ? .red : .green, label: item.isLost ? "Lost" : "Found")
+                            }
+                        }
+                    }
+                }
+            }
+            .mapStyle(selectedStyle)
+            .mapControls {
+                MapPitchToggle()
+                MapUserLocationButton()
+                MapCompass()
+            }
         }
         .navigationTitle("Campus Map")
         .navigationBarTitleDisplayMode(.inline)

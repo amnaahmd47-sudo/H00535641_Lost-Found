@@ -10,12 +10,17 @@ import SwiftData
 struct ContentView: View {
     // database
     @Environment(\.modelContext) private var modelContext
-    @Query private var items: [Item]
+    // newest posts first
+    @Query(sort: \Item.date, order: .reverse) private var items: [Item]
 
     // search and filter
     @State private var searchText: String = ""
     @State private var selectedFilter: String = "All"
     let filters: [String] = ["All", "Lost", "Found"]
+
+    // delete alert
+    @State private var showDeleteAlert: Bool = false
+    @State private var itemToDelete: Item? = nil
 
     // show or hide returned items (from Profile)
     @AppStorage("showReturned") private var showReturned: Bool = true
@@ -89,12 +94,28 @@ struct ContentView: View {
                 }
             }
             .navigationTitle("Lost & Found")
+            .alert(isPresented: $showDeleteAlert) {
+                Alert(
+                    title: Text("Delete this post?"),
+                    message: Text("This cannot be undone."),
+                    primaryButton: .destructive(Text("Delete")) {
+                        if let item = itemToDelete {
+                            modelContext.delete(item)
+                        }
+                    },
+                    secondaryButton: .cancel()
+                )
+            }
         }
     }
 
     // swipe to delete
+    // swipe to delete, ask first
     private func deleteItems(offsets: IndexSet) {
-        offsets.map { filteredItems[$0] }.forEach(modelContext.delete)
+        if let index = offsets.first {
+            itemToDelete = filteredItems[index]
+            showDeleteAlert = true
+        }
     }
 }
 

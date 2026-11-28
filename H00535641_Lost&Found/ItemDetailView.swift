@@ -24,6 +24,9 @@ struct ItemDetailView: View {
     // open edit page
     @State private var showEdit: Bool = false
 
+    // ask before deleting
+    @State private var showDeleteAlert: Bool = false
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             // item picture
@@ -67,6 +70,13 @@ struct ItemDetailView: View {
             .font(.subheadline)
             Text("Contact: \(item.phone)")
                 .font(.subheadline)
+
+            // location saved with the post
+            if item.latitude != 0.0 {
+                Text("Location saved on the map")
+                    .font(.subheadline)
+                    .foregroundColor(.blue)
+            }
 
             // where the found item is kept
             if !item.isLost && !item.keptAt.isEmpty {
@@ -115,11 +125,14 @@ struct ItemDetailView: View {
                     .cornerRadius(12)
             }
 
+            // message after marking returned
+            .alert(isPresented: $showAlert) {
+                Alert(title: Text("Updated"), message: Text(item.isReturned ? "Marked as returned." : "Marked as not returned."), dismissButton: .default(Text("OK")))
+            }
+
             // delete this post (delete)
             Button(action: {
-                // go back first, then delete
-                dismiss()
-                modelContext.delete(item)
+                showDeleteAlert = true
             }) {
                 Text("Delete Post")
                     .font(.headline)
@@ -128,6 +141,18 @@ struct ItemDetailView: View {
                     .background(Color.red.opacity(0.15))
                     .foregroundColor(.red)
                     .cornerRadius(12)
+            }
+            .alert(isPresented: $showDeleteAlert) {
+                Alert(
+                    title: Text("Delete this post?"),
+                    message: Text("This cannot be undone."),
+                    primaryButton: .destructive(Text("Delete")) {
+                        // go back first, then delete
+                        dismiss()
+                        modelContext.delete(item)
+                    },
+                    secondaryButton: .cancel()
+                )
             }
         }
         .padding()
@@ -143,9 +168,6 @@ struct ItemDetailView: View {
         }
         .sheet(isPresented: $showEdit) {
             EditItemView(item: item)
-        }
-        .alert(isPresented: $showAlert) {
-            Alert(title: Text("Updated"), message: Text(item.isReturned ? "Marked as returned." : "Marked as not returned."), dismissButton: .default(Text("OK")))
         }
     }
 }

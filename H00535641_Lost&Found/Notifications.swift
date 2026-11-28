@@ -17,6 +17,8 @@ func requestNotificationPermission() {
         } else {
             print("Permission denied")
         }
+        // save the answer in UserDefaults so Profile can show it
+        UserDefaults.standard.set(granted, forKey: "notificationsAllowed")
     }
 }
 

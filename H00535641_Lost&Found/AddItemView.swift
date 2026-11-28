@@ -12,6 +12,11 @@ struct AddItemView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) var dismiss
 
+    // finds the user's location
+    let locationManager = LocationManager()
+    @State private var latitude: Double = 0.0
+    @State private var longitude: Double = 0.0
+
     // reminders on or off (from Profile)
     @AppStorage("remindersOn") private var remindersOn: Bool = true
 
@@ -75,6 +80,23 @@ struct AddItemView: View {
                     }
                 }
 
+                // save the user's current location with the post
+                Section("Location") {
+                    Button {
+                        useMyLocation()
+                    } label: {
+                        HStack {
+                            Image(systemName: "location.fill")
+                            Text("Use My Current Location")
+                        }
+                    }
+
+                    if latitude != 0.0 {
+                        Text("Location saved")
+                            .foregroundColor(.green)
+                    }
+                }
+
                 // description
                 Section("Description") {
                     TextEditor(text: $details)
@@ -91,6 +113,8 @@ struct AddItemView: View {
                         place = ""
                         phone = ""
                         details = ""
+                        latitude = 0.0
+                        longitude = 0.0
                         dismiss()
                     }
                 }
@@ -104,6 +128,22 @@ struct AddItemView: View {
             .alert(isPresented: $showAlert) {
                 Alert(title: Text(alertTitle), message: Text(alertMessage), dismissButton: .default(Text("OK")))
             }
+            .onAppear {
+                // ask for location permission
+                locationManager.requestPermission()
+            }
+        }
+    }
+
+    // get the user's location and keep it for the post
+    private func useMyLocation() {
+        if let location = locationManager.currentLocation() {
+            latitude = location.latitude
+            longitude = location.longitude
+        } else {
+            alertTitle = "Location Not Found"
+            alertMessage = "Please allow location access and try again."
+            showAlert = true
         }
     }
 
@@ -117,11 +157,21 @@ struct AddItemView: View {
             return
         }
 
+        // phone must be 10 digits (05XXXXXXXX)
+        if phone.count != 10 {
+            alertTitle = "Invalid Phone"
+            alertMessage = "Phone number must be 10 digits, like 0501234567."
+            showAlert = true
+            return
+        }
+
         // add to database
         let newItem = Item(title: title, details: details, category: category, place: place, phone: phone, isLost: type == "Lost", date: date)
         if type == "Found" {
             newItem.keptAt = keptAt
         }
+        newItem.latitude = latitude
+        newItem.longitude = longitude
         modelContext.insert(newItem)
 
         // reminders (10 seconds to test, use 86400 for one day)
@@ -147,6 +197,8 @@ struct AddItemView: View {
         place = ""
         phone = ""
         details = ""
+        latitude = 0.0
+        longitude = 0.0
     }
 }
 

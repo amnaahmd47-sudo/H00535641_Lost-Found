@@ -21,6 +21,10 @@ class Item: Identifiable {
     var date: Date
     var keptAt: String = ""
 
+    // location saved with the post (0 means no location)
+    var latitude: Double = 0.0
+    var longitude: Double = 0.0
+
     init(title: String, details: String, category: String, place: String, phone: String, isLost: Bool, date: Date) {
         self.id = UUID()
         self.title = title

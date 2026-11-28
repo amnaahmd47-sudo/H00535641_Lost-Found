@@ -16,6 +16,7 @@ struct ProfileView: View {
     @AppStorage("userPhone") private var userPhone: String = ""
     @AppStorage("remindersOn") private var remindersOn: Bool = true
     @AppStorage("showReturned") private var showReturned: Bool = true
+    @AppStorage("notificationsAllowed") private var notificationsAllowed: Bool = true
 
     // user input
     @State private var name: String = ""
@@ -23,9 +24,16 @@ struct ProfileView: View {
 
     // alert
     @State private var showAlert: Bool = false
+    @State private var alertTitle: String = ""
+    @State private var alertMessage: String = ""
 
     // all saved posts
     @Query private var items: [Item]
+
+    // SwiftData filters the posts for each count
+    @Query(filter: #Predicate<Item> { item in item.isLost }) private var lostItems: [Item]
+    @Query(filter: #Predicate<Item> { item in !item.isLost }) private var foundItems: [Item]
+    @Query(filter: #Predicate<Item> { item in item.isReturned }) private var returnedItems: [Item]
 
     var body: some View {
         NavigationStack {
@@ -56,14 +64,21 @@ struct ProfileView: View {
                 // numbers of posts
                 Section("Posts") {
                     Text("My posts: \(items.count)")
-                    Text("Lost items: \(countLost())")
-                    Text("Found items: \(countFound())")
-                    Text("Returned items: \(countReturned())")
+                    Text("Lost items: \(lostItems.count)")
+                    Text("Found items: \(foundItems.count)")
+                    Text("Returned items: \(returnedItems.count)")
                 }
 
                 // app settings
                 Section("Settings") {
                     Toggle("Reminders", isOn: $remindersOn)
+
+                    // message if the user did not allow notifications
+                    if !notificationsAllowed {
+                        Text("Notifications are off. Turn them on in iPhone Settings to get reminders.")
+                            .font(.caption)
+                            .foregroundColor(.red)
+                    }
                     Toggle("Show Returned Items", isOn: $showReturned)
                     Toggle("Dark Mode", isOn: $isDarkMode)
                 }
@@ -71,10 +86,9 @@ struct ProfileView: View {
                 // save name and phone
                 Section {
                     Button("Save Changes") {
-                        userName = name
-                        userPhone = phone
-                        showAlert = true
+                        saveDetails()
                     }
+                    .disabled(name.isEmpty)
                 }
 
                 // log out and go back to the login page
@@ -87,7 +101,7 @@ struct ProfileView: View {
             }
             .navigationTitle("Profile")
             .alert(isPresented: $showAlert) {
-                Alert(title: Text("Saved"), message: Text("Your details have been saved."), dismissButton: .default(Text("OK")))
+                Alert(title: Text(alertTitle), message: Text(alertMessage), dismissButton: .default(Text("OK")))
             }
             .onAppear {
                 // fill the fields with the saved values
@@ -97,37 +111,28 @@ struct ProfileView: View {
         }
     }
 
-    // count lost posts
-    func countLost() -> Int {
-        var count = 0
-        for item in items {
-            if item.isLost {
-                count += 1
-            }
+    // check name and phone then save
+    func saveDetails() {
+        if name.isEmpty {
+            alertTitle = "Missing Name"
+            alertMessage = "Please enter your name."
+            showAlert = true
+            return
         }
-        return count
-    }
 
-    // count found posts
-    func countFound() -> Int {
-        var count = 0
-        for item in items {
-            if !item.isLost {
-                count += 1
-            }
+        // phone is optional, but if written it must be 10 digits
+        if !phone.isEmpty && phone.count != 10 {
+            alertTitle = "Invalid Phone"
+            alertMessage = "Phone number must be 10 digits, like 0501234567."
+            showAlert = true
+            return
         }
-        return count
-    }
 
-    // count returned posts
-    func countReturned() -> Int {
-        var count = 0
-        for item in items {
-            if item.isReturned {
-                count += 1
-            }
-        }
-        return count
+        userName = name
+        userPhone = phone
+        alertTitle = "Saved"
+        alertMessage = "Your details have been saved."
+        showAlert = true
     }
 }
 
